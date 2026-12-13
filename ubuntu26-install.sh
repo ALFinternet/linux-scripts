@@ -24,13 +24,14 @@ set -v
 apt update -y
 apt upgrade -y
 
+#apt install -y open-vm-tools
+#apt install -y qemu-guest-agent
 apt install -y apt-transport-https ca-certificates curl wget git gnupg-agent software-properties-common
 apt install -y haveged chrony nfs-common net-tools cifs-utils htop parted tmux 7zip 7zip-rar ubuntu-drivers-common
-apt install -y open-vm-tools
-#apt install -y qemu-guest-agent
 
-wget https://github.com/fastfetch-cli/fastfetch/releases/download/2.65.2/fastfetch-linux-amd64.deb
-sudo apt install -y fastfetch-linux-amd64.deb
+
+wget https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-amd64.deb
+sudo apt install -y ./fastfetch-linux-amd64.deb
 
 #set timezone
 timedatectl set-timezone America/Los_Angeles

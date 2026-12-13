@@ -2,7 +2,7 @@
 Scripts for Linux SETUP
 
 ## How to Use
-Quick update commands:
+**Quick update commands**
 ```bash
 sudo apt update && \
 sudo apt upgrade -y && \
@@ -10,10 +10,24 @@ sudo apt autoremove -y && \
 sudo apt clean
 ```
 
-on Ubuntu, switch to root:
+**on Ubuntu, switch to root**
 ```bash
 sudo su -
 ```
+
+**Create docker folders**
+```bash
+sudo mkdir -p /opt/docker
+sudo mkdir -p /opt/stacks
+sudo chown 1000:1000 /opt/docker
+sudo chown 1000:1000 /opt/stacks
+```
+
+**Docker notes**
+```bash
+docker network create --driver=bridge --subnet=10.42.0.0/24 --gateway=10.42.0.1 dbr0
+```
+
 
 Run pre-installs of apps & configs, create user netadmin
 ```bash
@@ -28,7 +42,7 @@ passwd netadmin
 then once ready to 'prep':
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/ALFinternet/linux-scripts/master/ubuntu-sysprep.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/ALFinternet/linux-scripts/master/ubuntu26-sysprep.sh)
 ```
 
 ### Rename ubuntu user to new user
@@ -119,6 +133,9 @@ sudo chown -R $USER:$USER ~/<end_path>/ # has trailing slash!
 ```
 
 ### Docker notes
+```bash
+docker network create --driver=bridge --subnet=10.42.0.0/24 --gateway=10.42.0.1 dbr0
+```
 ```bash
 docker network create --driver=macvlan --gateway=192.168.1.1 --subnet=192.168.1.0/24 -o parent=ens3 dmac0
 docker network create --driver=macvlan --gateway=192.168.1.1 --subnet=192.168.1.0/24 -o parent=ens160 dmac0
