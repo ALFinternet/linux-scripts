@@ -17,10 +17,15 @@ sudo su -
 
 **Create docker folders**
 ```bash
-sudo mkdir -p /opt/docker
-sudo mkdir -p /opt/stacks
-sudo chown 1000:1000 /opt/docker
-sudo chown 1000:1000 /opt/stacks
+sudo mkdir -p /opt/{docker,stacks}
+sudo chown $USER:$USER /opt/{docker,stacks}
+sudo tee -a /etc/environment << 'EOF'
+PUID=1000
+PGID=1000
+TZ=America/Los_Angeles
+APPDATA=/opt/docker
+CONNET=dbr0
+EOF
 ```
 
 **Docker notes**
