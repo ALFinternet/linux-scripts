@@ -33,6 +33,12 @@ EOF
 docker network create --driver=bridge --subnet=10.42.0.0/24 --gateway=10.42.0.1 dbr0
 ```
 
+**Datestamp**
+```bash
+$(date +"%Y-%m-%d")
+$(date +"%Y-%m-%d_%H%M%S")
+```
+
 
 Run pre-installs of apps & configs, create user netadmin
 ```bash
