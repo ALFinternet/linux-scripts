@@ -1,0 +1,90 @@
+# Allow loopback and established/related connections
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+# Drop invalid packets
+-A INPUT -m conntrack --ctstate INVALID -j DROP
+
+# Allow ping
+-A INPUT -p icmp -m icmp --icmp-type 8 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+# Allows
+-A INPUT -s 107.219.242.23/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+-A INPUT -s 107.219.242.23/32 -p tcp -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+# Send 80/443 to docker so use DOCKER-USER rather than the following
+# -A INPUT -p tcp -m tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+
+
+
+
+#
+# IPv6 Host Rules
+#
+
+# Block IPv6 because none of my hosts have IPv6
+ip6tables -A INPUT -i lo -j ACCEPT
+ip6tables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+ip6tables -A INPUT -p ipv6-icmp -j ACCEPT
+ip6tables -P INPUT DROP
+ip6tables -P FORWARD DROP
+
+
+#
+# IPv6 Docker Rules
+#
+
+# Create Chain
+ip6tables -N DOCKER-USER
+
+# forward to DOCKER-USER
+ip6tables -I FORWARD -j DOCKER-USER
+
+# Allow IPv6 in DOCKER-USER
+ip6tables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+ip6tables -A DOCKER-USER -i docker0 -o eth-+ -j RETURN
+ip6tables -A DOCKER-USER -i docker0 -o ens-+ -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -o eth-+ -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -o ens-+ -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -p udp --dport 53 -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -p tcp --dport 53 -j RETURN
+ip6tables -A DOCKER-USER -i eth-+ -j DROP
+ip6tables -A DOCKER-USER -i ens-+ -j DROP
+ip6tables -A DOCKER-USER -j RETURN
+
+
+
+
+
+
+# 2. Allow return traffic for already established connections (Crucial for inbound replies to outbound requests)
+iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+
+# 3. Allow outbound traffic from default Docker bridge (docker0) to external interface
+iptables -A DOCKER-USER -i docker0 -o eth0 -j RETURN
+
+# 4. Allow outbound traffic from custom Docker Compose/bridge networks (br-+) to external interface
+iptables -A DOCKER-USER -i br-+ -o eth0 -j RETURN
+
+# 5. (Optional) Allow containers on custom networks to reach internal DNS if needed
+iptables -A DOCKER-USER -i br-+ -p udp --dport 53 -j RETURN
+iptables -A DOCKER-USER -i br-+ -p tcp --dport 53 -j RETURN
+
+# 6. Drop all other unsolicited inbound traffic hitting containers from the outside
+iptables -A DOCKER-USER -i eth0 -j DROP
+
+# 7. Return control back to Docker's internal chains for everything else (e.g., inter-container traffic)
+iptables -A DOCKER-USER -j RETURN
+
+
+
+
+
+# 1. Create the DOCKER-USER chain in the filter table
+sudo iptables -N DOCKER-USER
+
+# 2. Add the default RETURN rule at the end of the chain
+sudo iptables -A DOCKER-USER -j RETURN
+
+# 3. Insert a jump rule at the top of the FORWARD chain so traffic hits DOCKER-USER first
+sudo iptables -I FORWARD -j DOCKER-USER
