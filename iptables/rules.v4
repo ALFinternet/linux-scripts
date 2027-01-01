@@ -3,17 +3,21 @@
 *filter
 
 # Base Policy
-:INPUT DROP [4:240]
-:FORWARD ACCEPT [0:0]
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
 :OUTPUT ACCEPT [0:0]
 
-# Allow loopback
+# Allow loopback and established/related connections
 -A INPUT -i lo -j ACCEPT
-
 -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+# Drop invalid packets
 -A INPUT -m conntrack --ctstate INVALID -j DROP
 
+# Allow ping
 -A INPUT -p icmp -m icmp --icmp-type 8 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+
+# Allow SSH, HTTP, and HTTPS (adjust as needed)
 -A INPUT -s 107.219.242.23/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 -A INPUT -s 107.219.242.23/32 -p tcp -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 -A INPUT -p tcp -m tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
