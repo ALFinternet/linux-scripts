@@ -1,19 +1,46 @@
+#
+# Host Rules
+#
+
+
 # Allow loopback and established/related connections
--A INPUT -i lo -j ACCEPT
--A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+iptables -A INPUT -i lo -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
 
 # Drop invalid packets
--A INPUT -m conntrack --ctstate INVALID -j DROP
+iptables -A INPUT -m conntrack --ctstate INVALID -j DROP
 
 # Allow ping
--A INPUT -p icmp -m icmp --icmp-type 8 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A INPUT -p icmp -m icmp --icmp-type 8 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 
 # Allows
--A INPUT -s 107.219.242.23/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
--A INPUT -s 107.219.242.23/32 -p tcp -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A INPUT -s 107.219.242.23/32 -p tcp -m tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+iptables -A INPUT -s 107.219.242.23/32 -p tcp -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 # Send 80/443 to docker so use DOCKER-USER rather than the following
 # -A INPUT -p tcp -m tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
 
+
+#
+# Docker Rules
+#
+
+# Create Chain
+iptables -N DOCKER-USER
+
+# forward to DOCKER-USER
+iptables -I FORWARD -j DOCKER-USER
+
+# Allow in DOCKER-USER
+iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+iptables -A DOCKER-USER -i docker0 -o eth-+ -j RETURN
+iptables -A DOCKER-USER -i docker0 -o ens-+ -j RETURN
+iptables -A DOCKER-USER -i br-+ -o eth-+ -j RETURN
+iptables -A DOCKER-USER -i br-+ -o ens-+ -j RETURN
+iptables -A DOCKER-USER -i br-+ -p udp --dport 53 -j RETURN
+iptables -A DOCKER-USER -i br-+ -p tcp --dport 53 -j RETURN
+iptables -A DOCKER-USER -i eth-+ -j DROP
+iptables -A DOCKER-USER -i ens-+ -j DROP
+iptables -A DOCKER-USER -j RETURN
 
 
 
