@@ -7,7 +7,7 @@
 
 # Base IPv6 policy
 :INPUT DROP [0:0]
-:FORWARD ACCEPT [0:0]
+:FORWARD DROP [0:0]
 :OUTPUT ACCEPT [0:0]
 
 # Don't attempt to firewall internal traffic on the loopback device, RELATED,ESTABLISHED, or ICMP
