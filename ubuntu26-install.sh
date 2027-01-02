@@ -26,9 +26,13 @@ apt upgrade -y
 
 #apt install -y open-vm-tools
 #apt install -y qemu-guest-agent
-apt install -y apt-transport-https ca-certificates curl wget git gnupg-agent software-properties-common ipset iptables-persistent
+apt install -y apt-transport-https ca-certificates curl wget git gnupg-agent software-properties-common ipset
 apt install -y haveged chrony nfs-common net-tools cifs-utils htop parted tmux 7zip 7zip-rar ubuntu-drivers-common
 
+# iptables-persistent this one separate because it requires input
+echo iptables-persistent iptables-persistent/autosave_v4 boolean true | debconf-set-selections
+echo iptables-persistent iptables-persistent/autosave_v6 boolean true | debconf-set-selections
+DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
 
 wget https://github.com/fastfetch-cli/fastfetch/releases/download/2.74.0/fastfetch-linux-amd64.deb
 sudo apt install -y ./fastfetch-linux-amd64.deb
