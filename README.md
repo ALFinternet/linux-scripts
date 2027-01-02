@@ -39,6 +39,13 @@ $(date +"%Y-%m-%d")
 $(date +"%Y-%m-%d_%H%M%S")
 ```
 
+**Get ethernet interface via gateway**
+```bash
+echo $(ip route show default | awk '{print $5}')
+IFACE=$(ip route show default | awk '{print $5}')
+echo "$IFACE"
+```
+
 
 Run pre-installs of apps & configs, create user netadmin
 ```bash
