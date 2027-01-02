@@ -1,6 +1,8 @@
+# https://www.digitalocean.com/community/tutorials/how-to-list-and-delete-iptables-firewall-rules#listing-rules-as-tables
 # sudo netfilter-persistent save
 # sudo netfilter-persistent reload
 # sudo iptables -L -v -n --line-numbers
+
 
 IFACE=$(ip route show default | awk '{print $5}')
 
