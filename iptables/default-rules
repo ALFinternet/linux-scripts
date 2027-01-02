@@ -1,3 +1,8 @@
+#sudo netfilter-persistent save
+#sudo netfilter-persistent reload
+#sudo iptables -L -v -n --line-numbers
+
+
 #
 # Host Rules
 #

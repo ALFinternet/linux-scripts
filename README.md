@@ -46,6 +46,12 @@ IFACE=$(ip route show default | awk '{print $5}')
 echo "$IFACE"
 ```
 
+**iptables / firewall notes**
+```bash
+sudo netfilter-persistent save
+sudo netfilter-persistent reload
+sudo iptables -L -v -n --line-numbers
+```
 
 Run pre-installs of apps & configs, create user netadmin
 ```bash
