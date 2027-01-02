@@ -32,14 +32,14 @@ iptables -I FORWARD -j DOCKER-USER
 
 # Allow in DOCKER-USER
 iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
-iptables -A DOCKER-USER -i docker0 -o eth-+ -j RETURN
-iptables -A DOCKER-USER -i docker0 -o ens-+ -j RETURN
-iptables -A DOCKER-USER -i br-+ -o eth-+ -j RETURN
-iptables -A DOCKER-USER -i br-+ -o ens-+ -j RETURN
+iptables -A DOCKER-USER -i docker0 -o eth+ -j RETURN
+iptables -A DOCKER-USER -i docker0 -o ens+ -j RETURN
+iptables -A DOCKER-USER -i br-+ -o eth+ -j RETURN
+iptables -A DOCKER-USER -i br-+ -o ens+ -j RETURN
 iptables -A DOCKER-USER -i br-+ -p udp --dport 53 -j RETURN
 iptables -A DOCKER-USER -i br-+ -p tcp --dport 53 -j RETURN
-iptables -A DOCKER-USER -i eth-+ -j DROP
-iptables -A DOCKER-USER -i ens-+ -j DROP
+iptables -A DOCKER-USER -i eth+ -j DROP
+iptables -A DOCKER-USER -i ens+ -j DROP
 iptables -A DOCKER-USER -j RETURN
 
 
@@ -69,14 +69,14 @@ ip6tables -I FORWARD -j DOCKER-USER
 
 # Allow IPv6 in DOCKER-USER
 ip6tables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
-ip6tables -A DOCKER-USER -i docker0 -o eth-+ -j RETURN
-ip6tables -A DOCKER-USER -i docker0 -o ens-+ -j RETURN
-ip6tables -A DOCKER-USER -i br-+ -o eth-+ -j RETURN
-ip6tables -A DOCKER-USER -i br-+ -o ens-+ -j RETURN
+ip6tables -A DOCKER-USER -i docker0 -o eth+ -j RETURN
+ip6tables -A DOCKER-USER -i docker0 -o ens+ -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -o eth+ -j RETURN
+ip6tables -A DOCKER-USER -i br-+ -o ens+ -j RETURN
 ip6tables -A DOCKER-USER -i br-+ -p udp --dport 53 -j RETURN
 ip6tables -A DOCKER-USER -i br-+ -p tcp --dport 53 -j RETURN
-ip6tables -A DOCKER-USER -i eth-+ -j DROP
-ip6tables -A DOCKER-USER -i ens-+ -j DROP
+ip6tables -A DOCKER-USER -i eth+ -j DROP
+ip6tables -A DOCKER-USER -i ens+ -j DROP
 ip6tables -A DOCKER-USER -j RETURN
 
 
